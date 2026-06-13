@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dystocia – Abnormal Labor | Comprehensive MCN Review</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #fed7aa;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-scrollbar-thumb { background: #b45309; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { dystocia: { light: '#fef3c7', DEFAULT: '#b45309', dark: '#78350f' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-dystocia-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-exclamation-triangle mr-2"></i> Dystocia
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-dystocia-dark to-dystocia text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-hand-holding-medical mr-2"></i> Dystocia (Abnormal Labor)</h1>
+            <p class="text-sm text-amber-200 mt-1 font-medium">Pillitteri · Intrapartum Complications</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-dystocia-light text-dystocia-dark border-r-4 border-dystocia-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('overview')" id="btn-overview" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Overview & Definitions</button></li>
+                <li><button onclick="showSection('powers')" id="btn-powers" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-waveform w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Abnormal Powers (Uterine Dysfunction)</button></li>
+                <li><button onclick="showSection('passenger')" id="btn-passenger" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-fetus w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Passenger Dystocia (Fetal Malposition & Malpresentation)</button></li>
+                <li><button onclick="showSection('passage')" id="btn-passage" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-bone w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Passage Dystocia (CPD & Pelvic Contraction)</button></li>
+                <li><button onclick="showSection('shoulder')" id="btn-shoulder" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-people-arrows w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Shoulder Dystocia (Emergency)</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-capsules w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Management & Nursing Care</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 text-dystocia nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Mnemonics & Summary</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-dystocia mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-dystocia-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-exclamation-triangle text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-amber-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-hand-holding-medical text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Dystocia<br>Abnormal Labor</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">3 P's · Uterine Dysfunction · Malpresentation · CPD · Shoulder Dystocia | <strong>Adele Pillitteri, 7e</strong></p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. OVERVIEW & DEFINITIONS -->
+            <section id="overview" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-dystocia pb-3"><i class="fa-solid fa-chart-line text-dystocia mr-4"></i> Overview & Definitions</h2>
+                    <p><strong>Dystocia</strong> – difficult or abnormal labor. Classified as <span class="reveal-text font-bold">protraction (slower than normal)</span> or <span class="reveal-text font-bold">arrest (complete cessation)</span> of cervical dilation or fetal descent. Affects 8–10% of labors.</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📌 The 3 P's of Dystocia</strong><br><span class="reveal-text">Powers (uterine contractions), Passenger (fetus – size, position, presentation), Passage (maternal pelvis – contracture/CPD).</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>⚠️ Risk Factors</strong><br><span class="reveal-text">Nulliparity, advanced maternal age, obesity, macrosomia, multiple gestation, hydramnios, uterine anomalies, prior cesarean, pelvic fracture.</span></div>
+                    </div>
+                    <div class="bg-dystocia-light p-3 rounded-lg mt-4"><i class="fa-regular fa-lightbulb"></i> <strong>Key concept:</strong> Dystocia is often multifactorial; early recognition and intervention reduce maternal/fetal morbidity.</div>
+                    <button onclick="openQuiz('overview')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 2. ABNORMAL POWERS (UTERINE DYSFUNCTION) -->
+            <section id="powers" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-dystocia pb-3"><i class="fa-solid fa-waveform text-dystocia mr-4"></i> Abnormal Powers (Uterine Dysfunction)</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>💪 Hypotonic Uterine Dysfunction</strong><br><span class="reveal-text">Contractions become weak, infrequent (<3 in 10 min), short (<30 sec). Usually occurs during active phase. Causes: uterine overdistension (twins, hydramnios), excessive sedation, epidural, maternal exhaustion. Management: amniotomy, oxytocin augmentation.</span></div>
+                        <div><strong>⚡ Hypertonic Uterine Dysfunction</strong><br><span class="reveal-text">Contractions are excessive, frequent (>5 in 10 min), high resting tone, very painful. Usually latent phase. Causes: oxytocin misuse, placental abruption. Management: stop oxytocin, tocolytics, hydration, pain control.</span></div>
+                        <div><strong>⏳ Protraction & Arrest Disorders</strong><br><span class="reveal-text">Protraction: active phase <0.5 cm/hr (nullipara) or <1 cm/hr (multipara). Arrest: no cervical change for ≥4 hrs with adequate contractions. Second stage arrest: nullipara >3 hrs without epidural, >4 hrs with epidural; multipara >2 hrs without, >3 hrs with.</span></div>
+                        <div><strong>📊 Precipitate Labor</strong><br><span class="reveal-text">Total labor <3 hours. Risks: uterine rupture, perineal lacerations, postpartum hemorrhage, fetal trauma (subdural hematoma). Management: avoid pushing, gentle delivery, prepare for resuscitation.</span></div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-clock"></i> <strong>Nursing alert:</strong> Hypotonic dysfunction is the most common cause of prolonged active phase. Oxytocin augmentation requires continuous FHR monitoring.</div>
+                    <button onclick="openQuiz('powers')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 3. PASSENGER DYSTOCIA (MALPOSITION & MALPRESENTATION) -->
+            <section id="passenger" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-dystocia pb-3"><i class="fa-solid fa-fetus text-dystocia mr-4"></i> Passenger Dystocia (Fetal Malposition & Malpresentation)</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Occiput Posterior (OP) position:</strong> <span class="reveal-text">Prolonged second stage, severe back pain (back labor). May require manual rotation or vacuum/forceps. Maternal hands‑and‑knees position aids rotation.</span></li>
+                        <li><strong>Breech presentation (Frank, Complete, Footling):</strong> <span class="reveal-text">Higher risk of cord prolapse, head entrapment. External cephalic version (ECV) at 37 weeks. Planned cesarean for footling or large fetus.</span></li>
+                        <li><strong>Face or Brow presentation:</strong> <span class="reveal-text">Hyperextended head (face: mentum anterior may deliver vaginally; brow usually requires C‑section).</span></li>
+                        <li><strong>Transverse lie / Shoulder presentation:</strong> <span class="reveal-text">Incompatible with vaginal delivery. Cesarean section is mandatory.</span></li>
+                        <li><strong>Asynclitism:</strong> <span class="reveal-text">Lateral tilt of fetal head; may impede engagement; C‑section if persistent.</span></li>
+                    </ul>
+                    <div class="bg-blue-50 p-3 rounded-lg mt-4"><strong>🧠 Mnemonic:</strong> <span class="reveal-text">"OP – Back pain & Posterior – Position changes (all‑fours)"</span></div>
+                    <button onclick="openQuiz('passenger')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 4. PASSAGE DYSTOCIA (CPD & PELVIC CONTRACTION) -->
+            <section id="passage" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-dystocia pb-3"><i class="fa-solid fa-bone text-dystocia mr-4"></i> Passage Dystocia (CPD & Pelvic Contraction)</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Cephalopelvic Disproportion (CPD):</strong> <span class="reveal-text">Fetal head or body too large for maternal pelvis. Risk factors: macrosomia, android pelvis, post‑term pregnancy. Suspect if no descent after 2 hours of active pushing.</span></li>
+                        <li><strong>Pelvic contracture:</strong> <span class="reveal-text">Inlet, midpelvis, or outlet narrowing. Android and platypelloid pelvis types increase risk. Diagnosis via pelvimetry or clinical trial of labor.</span></li>
+                        <li><strong>Clinical signs of CPD:</strong> <span class="reveal-text">Failure to engage in primigravida at term, prolonged active phase, arrest of descent, caput succedaneum, excessive molding.</span></li>
+                        <li><strong>Management:</strong> <span class="reveal-text">Cesarean section if CPD confirmed. Trial of labor with close monitoring may be attempted in borderline cases.</span></li>
+                    </ul>
+                    <div class="bg-red-50 p-3 rounded-lg mt-4"><strong>🚨 Key sign:</strong> <span class="reveal-text">Prolonged second stage with no descent despite adequate contractions → suspect CPD.</span></div>
+                    <button onclick="openQuiz('passage')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 5. SHOULDER DYSTOCIA (EMERGENCY) -->
+            <section id="shoulder" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-dystocia pb-3"><i class="fa-solid fa-people-arrows text-dystocia mr-4"></i> Shoulder Dystocia (Emergency)</h2>
+                    <p><strong>Definition:</strong> <span class="reveal-text">Impingement of the anterior shoulder behind the pubic symphysis after delivery of the fetal head.</span> Incidence 0.6–1.4%.</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-3">
+                        <div><strong>⚠️ Risk Factors</strong><br><span class="reveal-text">Macrosomia (>4000g), maternal diabetes, obesity, post‑term pregnancy, previous shoulder dystocia, operative vaginal delivery.</span></div>
+                        <div><strong>🆘 Complications</strong><br><span class="reveal-text">Fetal: brachial plexus injury (Erb's palsy, Klumpke), fractured clavicle/humerus, hypoxia, death. Maternal: postpartum hemorrhage, vaginal/rectal lacerations.</span></div>
+                        <div><strong>💪 HELPERR Mnemonic (Management)</strong><br><span class="reveal-text">H – Help (call for assistance), E – Evaluate for episiotomy (not always needed), L – Legs (McRoberts maneuver – hyperflex thighs), P – Suprapubic pressure (NOT fundal pressure), E – Enter (internal rotation – Woods screw), R – Remove posterior arm, R – Roll patient (all‑fours position).</span></div>
+                        <div><strong>📋 Nursing Role</strong><br><span class="reveal-text">Activate emergency team, assist with maneuvers, document time from head to body delivery, prepare for neonatal resuscitation and maternal hemorrhage.</span></div>
+                    </div>
+                    <div class="bg-amber-100 p-3 rounded-lg mt-4"><i class="fa-regular fa-bell"></i> <strong>Critical:</strong> <span class="reveal-text">Do NOT apply fundal pressure – it worsens impaction. Do NOT pull head forcefully.</span></div>
+                    <button onclick="openQuiz('shoulder')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 6. MANAGEMENT & NURSING CARE -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-dystocia pb-3"><i class="fa-solid fa-capsules text-dystocia mr-4"></i> Management & Nursing Care</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Assessment:</strong> <span class="reveal-text">Use partograph to detect protraction/arrest. Monitor FHR, contraction pattern, cervical change, descent station.</span></li>
+                        <li><strong>Position changes:</strong> <span class="reveal-text">Ambulation, upright positions, lateral positioning to improve pelvic diameters and descent.</span></li>
+                        <li><strong>Oxytocin augmentation:</strong> <span class="reveal-text">For hypotonic dysfunction. Start low, titrate to adequate contractions (3–5 in 10 min, duration 45–60 sec). Monitor for hyperstimulation.</span></li>
+                        <li><strong>Operative delivery:</strong> <span class="reveal-text">Vacuum or forceps for prolonged second stage; cesarean for CPD, malpresentation, failed operative vaginal.</span></li>
+                        <li><strong>Nursing interventions:</strong> <span class="reveal-text">Provide emotional support, explain interventions, manage pain, maintain hydration, document all events.</span></li>
+                        <li><strong>Postpartum care:</strong> <span class="reveal-text">Monitor for hemorrhage, infection, maternal exhaustion; newborn assessment for birth injuries (brachial plexus, fractures).</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-heart"></i> <strong>Nursing priority:</strong> <span class="reveal-text">Early recognition of dystocia reduces maternal and fetal morbidity. Communicate effectively with provider.</span></div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 7. MNEMONICS & SUMMARY -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-dystocia pb-3"><i class="fa-solid fa-brain text-dystocia mr-4"></i> Mnemonics & Summary Table</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-amber-50 p-4 rounded-xl"><strong>📌 3 P's of Dystocia</strong><br><span class="reveal-text">Powers (contractions), Passenger (fetus), Passage (pelvis).</span></div>
+                        <div class="bg-amber-50 p-4 rounded-xl"><strong>🆘 HELPERR – Shoulder dystocia</strong><br><span class="reveal-text">H – Help, E – Evaluate episiotomy, L – Legs (McRoberts), P – Suprapubic pressure, E – Enter (internal rotation), R – Remove posterior arm, R – Roll (all‑fours).</span></div>
+                        <div class="bg-amber-50 p-4 rounded-xl"><strong>⚡ Hypotonic vs Hypertonic</strong><br><span class="reveal-text">Hypo: weak, infrequent, treat with oxytocin. Hyper: strong, frequent, treat with tocolytics.</span></div>
+                        <div class="bg-amber-50 p-4 rounded-xl"><strong>📏 CPD signs: “F.A.I.L.”</strong><br><span class="reveal-text">F – Failure to engage, A – Arrest of descent, I – Inadequate progress, L – Long second stage.</span></div>
+                        <div class="bg-amber-50 p-4 rounded-xl"><strong>🦷 Erb’s palsy (C5‑C6)</strong><br><span class="reveal-text">Arm hangs limp, internally rotated, waiter’s tip position.</span></div>
+                        <div class="bg-amber-50 p-4 rounded-xl"><strong>📊 Protraction vs Arrest</strong><br><span class="reveal-text">Protraction = slow but still progressing; Arrest = no progress (cervix stops).</span></div>
+                    </div>
+                    <button onclick="openQuiz('mnemonics')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: Dystocia</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers definitions, 3 P's, uterine dysfunction, malposition/malpresentation, CPD, shoulder dystocia, HELPERR, nursing care, and mnemonics. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-dystocia text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES (10 questions each)
+        const quizzes = {
+            overview: { title: "Overview & Definitions", next: "powers", questions: [
+                { q: "Dystocia is defined as:", options: ["Rapid labor", "Difficult or abnormal labor", "Painless contractions", "Premature labor"], ans: 1 },
+                { q: "The 3 P's of dystocia are:", options: ["Pain, Position, Psyche", "Powers, Passenger, Passage", "Placenta, Preterm, PROM", "Pulse, Pressure, Perineum"], ans: 1 },
+                { q: "Which of the following is a risk factor for dystocia?", options: ["Nulliparity", "Advanced maternal age", "Macrosomia", "All of the above"], ans: 3 },
+                { q: "Protraction disorders are characterized by:", options: ["Complete cessation of labor", "Slower than normal progress", "Precipitous delivery", "Normal labor"], ans: 1 },
+                { q: "Arrest disorders indicate:", options: ["No cervical change for ≥4 hours with adequate contractions", "Rapid dilation", "Mild contractions", "Preterm labor"], ans: 0 },
+                { q: "Which of the following is NOT one of the 3 P's?", options: ["Powers", "Passenger", "Placenta", "Passage"], ans: 2 },
+                { q: "Dystocia occurs in approximately what percentage of labors?", options: ["1-2%", "8-10%", "20-25%", "40%"], ans: 1 },
+                { q: "Which maternal factor predisposes to CPD?", options: ["Android pelvis", "Gynecoid pelvis", "Tall stature", "Low BMI"], ans: 0 },
+                { q: "The most common cause of prolonged active phase is:", options: ["Hypertonic dysfunction", "Hypotonic dysfunction", "Cord prolapse", "Placenta previa"], ans: 1 },
+                { q: "A patient with no cervical change for 5 hours despite adequate contractions has:", options: ["Protracted labor", "Arrest of labor", "Precipitate labor", "Latent phase"], ans: 1 }
+            ]},
+            powers: { title: "Abnormal Powers (Uterine Dysfunction)", next: "passenger", questions: [
+                { q: "Hypotonic uterine dysfunction is characterized by:", options: ["Frequent, strong contractions", "Weak, infrequent contractions", "High resting tone", "Tetany"], ans: 1 },
+                { q: "Which condition is associated with hypertonic uterine dysfunction?", options: ["Placental abruption", "Uterine atony", "Prolonged latent phase", "Premature rupture"], ans: 0 },
+                { q: "First-line management for hypotonic dysfunction is:", options: ["Tocolytics", "Amniotomy and oxytocin augmentation", "Cesarean section", "Fluid restriction"], ans: 1 },
+                { q: "Precipitate labor is defined as total labor duration <", options: ["2 hours", "3 hours", "4 hours", "6 hours"], ans: 1 },
+                { q: "Hypertonic dysfunction often occurs in which phase?", options: ["Active phase", "Latent phase", "Second stage", "Third stage"], ans: 1 },
+                { q: "A patient with uterine tachysystole (>5 contractions in 10 min) should have:", options: ["Increased oxytocin", "Stop oxytocin, consider tocolytics", "Immediate C-section", "Amniotomy"], ans: 1 },
+                { q: "Second stage arrest in nullipara without epidural is defined as:", options: [">1 hour", ">2 hours", ">3 hours", ">4 hours"], ans: 2 },
+                { q: "Oxytocin augmentation requires:", options: ["Continuous FHR monitoring", "Maternal ambulation", "Oral hydration only", "Supine position"], ans: 0 },
+                { q: "Risks of precipitate labor include:", options: ["Postpartum hemorrhage, perineal lacerations, fetal trauma", "Prolonged labor, infection", "Placenta previa", "Cord prolapse only"], ans: 0 },
+                { q: "The most common cause of hypotonic dysfunction is:", options: ["Uterine overdistension (twins, hydramnios)", "Narcotic analgesia", "Epidural anesthesia", "All of the above"], ans: 3 }
+            ]},
+            passenger: { title: "Passenger Dystocia (Malposition & Malpresentation)", next: "passage", questions: [
+                { q: "Occiput posterior position is associated with:", options: ["Painless labor", "Severe back pain (back labor)", "Precipitate delivery", "Breech presentation"], ans: 1 },
+                { q: "Which maternal position may help rotate an OP fetus?", options: ["Supine", "Hands‑and‑knees (all‑fours)", "Lithotomy", "Trendelenburg"], ans: 1 },
+                { q: "Transverse lie is managed by:", options: ["Vaginal delivery", "External cephalic version", "Cesarean section", "Forceps rotation"], ans: 2 },
+                { q: "Which breech type is most favorable for vaginal delivery?", options: ["Footling", "Frank", "Complete", "Kneeling"], ans: 1 },
+                { q: "Face presentation with mentum anterior may:", options: ["Deliver vaginally", "Always require C-section", "Cause shoulder dystocia", "Resolve spontaneously"], ans: 0 },
+                { q: "Asynclitism refers to:", options: ["Lateral tilt of fetal head", "Posterior position", "Breech", "Twins"], ans: 0 },
+                { q: "Risk of cord prolapse is highest with:", options: ["Occiput anterior", "Frank breech", "Footling breech", "Vertex"], ans: 2 },
+                { q: "External cephalic version (ECV) is typically attempted at:", options: ["32 weeks", "34 weeks", "37 weeks", "40 weeks"], ans: 2 },
+                { q: "Brow presentation is associated with:", options: ["Full flexion", "Partial extension", "Complete hyperextension", "Deflexed head"], ans: 1 },
+                { q: "Which fetal position is most common and most favorable for labor?", options: ["LOA", "LOP", "ROA", "ROP"], ans: 0 }
+            ]},
+            passage: { title: "Passage Dystocia (CPD & Pelvic Contraction)", next: "shoulder", questions: [
+                { q: "CPD stands for:", options: ["Cervical Prolapse Disorder", "Cephalopelvic Disproportion", "Cord Prolapse Diagnosis", "Contraction Pattern Deficit"], ans: 1 },
+                { q: "A clinical sign of CPD is:", options: ["Rapid descent", "Failure of engagement in primigravida at term", "Preterm labor", "Polyhydramnios"], ans: 1 },
+                { q: "Which pelvic type is most associated with CPD?", options: ["Gynecoid", "Android", "Anthropoid", "Platypelloid"], ans: 1 },
+                { q: "Management of confirmed CPD is:", options: ["Vaginal delivery with forceps", "Cesarean section", "Oxytocin augmentation", "Vacuum extraction"], ans: 1 },
+                { q: "Excessive fetal head molding and caput succedaneum may indicate:", options: ["Normal labor", "CPD", "Precipitate delivery", "Breech"], ans: 1 },
+                { q: "Pelvic contracture can involve:", options: ["Inlet", "Midpelvis", "Outlet", "All of the above"], ans: 3 },
+                { q: "A patient with no descent after 2 hours of pushing with adequate contractions should be evaluated for:", options: ["CPD", "Hypotonic dysfunction", "Hypertonic dysfunction", "Normal labor"], ans: 0 },
+                { q: "Which pelvimetry measurement is critical for assessing outlet contraction?", options: ["Diagonal conjugate", "Obstetrical conjugate", "Intertuberous diameter", "Transverse inlet"], ans: 2 },
+                { q: "Macrosomia is defined as estimated fetal weight >", options: ["3500g", "4000g", "4500g", "5000g"], ans: 1 },
+                { q: "A trial of labor for suspected CPD is:", options: ["Always contraindicated", "Possible with close monitoring in borderline cases", "Mandatory for all", "Only for multiparas"], ans: 1 }
+            ]},
+            shoulder: { title: "Shoulder Dystocia (Emergency)", next: "management", questions: [
+                { q: "Shoulder dystocia is defined as:", options: ["Delivery of head with difficulty delivering shoulders", "Cord prolapse", "Placental abruption", "Uterine rupture"], ans: 0 },
+                { q: "The first maneuver in shoulder dystocia is:", options: ["Episiotomy", "McRoberts (hyperflex thighs)", "Fundal pressure", "C-section"], ans: 1 },
+                { q: "Which of the following is NOT part of the HELPERR mnemonic?", options: ["Help", "Legs (McRoberts)", "Fundal pressure", "Remove posterior arm"], ans: 2 },
+                { q: "Fundal pressure during shoulder dystocia is:", options: ["Helpful", "Contraindicated (worsens impaction)", "First‑line", "Used after McRoberts"], ans: 1 },
+                { q: "Common neonatal complication of shoulder dystocia is:", options: ["Erb's palsy (brachial plexus injury)", "Neonatal sepsis", "Respiratory distress syndrome", "Hypoglycemia"], ans: 0 },
+                { q: "Which maternal condition increases risk of shoulder dystocia?", options: ["Gestational diabetes", "Chronic hypertension", "Anemia", "Hypothyroidism"], ans: 0 },
+                { q: "In the HELPERR mnemonic, the second 'R' stands for:", options: ["Resuscitation", "Roll patient (all‑fours)", "Record time", "Refer"], ans: 1 },
+                { q: "After delivery of the head in suspected shoulder dystocia, the nurse should:", options: ["Pull head immediately", "Call for help, prepare for maneuvers", "Apply fundal pressure", "Administer oxytocin"], ans: 1 },
+                { q: "Erb’s palsy involves nerves:", options: ["C5‑C6", "C8‑T1", "Lumbar", "Sacral"], ans: 0 },
+                { q: "The time from head delivery to complete delivery should be documented because:", options: ["Prolonged impaction increases neonatal hypoxia risk", "It determines need for C-section", "It affects epidural timing", "It is not important"], ans: 0 }
+            ]},
+            management: { title: "Management & Nursing Care", next: "mnemonics", questions: [
+                { q: "The partograph is used to:", options: ["Detect dystocia early", "Monitor FHR only", "Perform C‑section", "Administer medications"], ans: 0 },
+                { q: "For hypotonic dysfunction, oxytocin augmentation should be titrated to achieve:", options: ["1-2 contractions in 10 min", "3-5 contractions in 10 min, 45-60 sec duration", ">6 contractions in 10 min", "Continuous contraction"], ans: 1 },
+                { q: "Maternal position that may improve pelvic outlet diameter is:", options: ["Supine", "Squatting or upright", "Lithotomy", "Trendelenburg"], ans: 1 },
+                { q: "A patient with prolonged second stage and suspected CPD requires:", options: ["Continued pushing", "Cesarean section after evaluation", "Increased oxytocin", "Discharge"], ans: 1 },
+                { q: "Nursing care for a patient with dystocia includes:", options: ["Emotional support, hydration, position changes", "Only monitoring FHR", "Immediate C-section", "No intervention"], ans: 0 },
+                { q: "After a shoulder dystocia delivery, the nurse should:", options: ["Document time from head to body delivery", "Assess newborn for brachial plexus injury", "Monitor for maternal hemorrhage", "All of the above"], ans: 3 },
+                { q: "Which of the following is a sign of oxytocin hyperstimulation?", options: ["Contractions every 2-3 minutes", "Tachysystole (>5 in 10 min) with late decelerations", "Mild contractions", "Patient sleeping"], ans: 1 },
+                { q: "A patient with arrest of descent after full dilation should be evaluated for:", options: ["CPD or malposition", "Hypotonic dysfunction only", "Inadequate anesthesia", "Maternal fatigue"], ans: 0 },
+                { q: "Vacuum extraction is contraindicated in:", options: ["Prolonged second stage", "Non-vertex presentation", "Fetal distress", "All of the above"], ans: 1 },
+                { q: "Post‑op care after cesarean for dystocia includes:", options: ["Fundal massage, pain management, VTE prophylaxis", "Bed rest for 1 week", "No oral intake", "Avoid breastfeeding"], ans: 0 }
+            ]},
+            mnemonics: { title: "Mnemonics & Summary", next: "final_quiz_sec", questions: [
+                { q: "The mnemonic for the causes of dystocia is:", options: ["3 P's", "4 T's", "VEAL CHOP", "BUBBLE-HE"], ans: 0 },
+                { q: "HELPERR mnemonic is used for:", options: ["Preeclampsia", "Shoulder dystocia", "Postpartum hemorrhage", "Eclampsia"], ans: 1 },
+                { q: "In HELPERR, 'L' stands for:", options: ["Lacerations", "Legs (McRoberts)", "Lung maturity", "Lochia"], ans: 1 },
+                { q: "The mnemonic for signs of CPD is:", options: ["F.A.I.L.", "H.E.L.P.", "A.B.C.", "L.O.V.E."], ans: 0 },
+                { q: "Erb's palsy involves which nerve roots?", options: ["C5-C6", "C8-T1", "L4-L5", "S1-S2"], ans: 0 },
+                { q: "Hypotonic vs Hypertonic: which requires oxytocin?", options: ["Hypotonic", "Hypertonic", "Both", "Neither"], ans: 0 },
+                { q: "Which mnemonic helps recall shoulder dystocia maneuvers?", options: ["HELPERR", "VEAL CHOP", "BUBBLE-HE", "REEDA"], ans: 0 },
+                { q: "The 'P' in the 3 P's stands for:", options: ["Powers, Passenger, Passage", "Pain, Position, Psyche", "Placenta, Preterm, PROM", "None"], ans: 0 },
+                { q: "In the HELPERR mnemonic, the second 'R' stands for:", options: ["Resuscitation", "Roll (all‑fours)", "Remove posterior arm", "Review"], ans: 1 },
+                { q: "The mnemonic for occiput posterior position is:", options: ["Back pain, posterior position, hands‑and‑knees", "All‑fours, anterior, pelvic pressure", "Supine, sedation, slow labor", "None"], ans: 0 }
+            ]}
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for(let sec of ['overview','powers','passenger','passage','shoulder','management','mnemonics']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,7));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The most important initial nursing action for shoulder dystocia is:", options: ["Call for help and perform McRoberts maneuver", "Apply fundal pressure", "Give oxytocin", "Prepare for C-section"], ans: 0 });
+        quizzes.final_quiz = { title: "Final 50‑Item Exam: Dystocia (Abnormal Labor)", next: null, questions: finalQ };
+
+        let currentQuiz = null;
+
+        function unlockFirstSection() { if(!unlockedSections.includes('overview')) { unlockedSections.push('overview'); updateSidebarUI(); } showSection('overview'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-dystocia-light','text-dystocia-dark','border-r-4','border-dystocia-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-dystocia-light','text-dystocia-dark','border-r-4','border-dystocia-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+        }
+        function updateSidebarUI() {
+            const sections = ['home','overview','powers','passenger','passage','shoulder','management','mnemonics','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-dystocia"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered Dystocia</div><button onclick="closeQuiz()" class="mt-4 bg-dystocia text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'mnemonics' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-dystocia-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-dystocia-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
